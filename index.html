@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#071a16" />
+  <title>为你点亮圣诞树</title>
+  <meta name="description" content="一份可以亲手点亮的互动圣诞礼物" />
+  <style>
+    :root{--ink:#f8f3e8;--muted:#b8c8bd;--green:#0d3327;--green2:#174b39;--red:#b9433d;--gold:#f6c767;--night:#061611;--glass:rgba(255,255,255,.08)}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--night);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}body{overflow-x:hidden}
+    button,input,textarea{font:inherit}button{border:0;cursor:pointer}.app{position:relative;min-height:100svh;overflow:hidden;background:radial-gradient(circle at 50% 15%,#174333 0,#0b271e 35%,#061611 75%)}
+    .aurora{position:fixed;inset:-30%;pointer-events:none;background:conic-gradient(from 220deg at 50% 45%,transparent,rgba(82,177,130,.12),transparent 35%,rgba(246,199,103,.07),transparent 70%);filter:blur(50px);animation:drift 18s linear infinite}
+    @keyframes drift{to{transform:rotate(360deg)}}
+    .snow{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}.flake{position:absolute;top:-10vh;color:#fff;opacity:.75;animation:fall linear infinite;text-shadow:0 0 8px #fff}.flake:nth-child(3n){filter:blur(1px);opacity:.4}@keyframes fall{to{transform:translate3d(5vw,115vh,0) rotate(360deg)}}
+    .topbar{position:fixed;z-index:30;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:18px max(18px,env(safe-area-inset-left));pointer-events:none}.brand{font-family:Georgia,"Songti SC",serif;letter-spacing:.12em;font-size:14px;opacity:.9}.icon-btn{pointer-events:auto;width:42px;height:42px;border-radius:50%;background:rgba(5,22,17,.62);border:1px solid rgba(255,255,255,.14);color:var(--ink);backdrop-filter:blur(14px);font-size:19px}
+    .screen{position:absolute;inset:0;min-height:100svh;display:grid;place-items:center;padding:76px 22px 30px;transition:opacity .6s,transform .7s;z-index:2}.screen.hidden{opacity:0;transform:scale(1.05);pointer-events:none}
+    .intro-card{text-align:center;max-width:520px}.eyebrow{margin:0 0 12px;color:var(--gold);font-size:13px;letter-spacing:.25em}.intro-card h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(40px,10vw,70px);font-weight:500;line-height:1.08;margin:0 0 14px}.intro-card h1 span{display:block;color:var(--gold);font-style:italic}.intro-card .lead{font-size:17px;color:var(--muted);line-height:1.8;margin:0 auto 24px;max-width:360px}
+    .gift{position:relative;width:150px;height:145px;margin:32px auto 28px;filter:drop-shadow(0 24px 22px rgba(0,0,0,.35));animation:float 3s ease-in-out infinite}.gift-box{position:absolute;left:14px;right:14px;bottom:0;height:104px;border-radius:8px 8px 18px 18px;background:linear-gradient(135deg,#c9544d,#8c2d2b)}.gift-lid{position:absolute;left:2px;right:2px;top:29px;height:37px;border-radius:8px;background:linear-gradient(#dd665c,#a23531);z-index:2;transition:.55s cubic-bezier(.2,.9,.2,1)}.gift-ribbon{position:absolute;z-index:3;top:29px;bottom:0;left:61px;width:28px;background:linear-gradient(90deg,#e8b94e,#ffdf80,#d59d31)}.bow{position:absolute;top:0;left:50%;width:42px;height:34px;border:11px solid var(--gold);border-radius:50% 50% 10% 50%;transform:translateX(-94%) rotate(12deg);z-index:4}.bow:after{content:"";position:absolute;width:20px;height:12px;border:11px solid var(--gold);border-radius:50% 50% 50% 10%;left:28px;top:-10px;transform:rotate(-22deg)}.gift.open .gift-lid{transform:translateY(-70px) rotate(-12deg)}@keyframes float{50%{transform:translateY(-9px)}}
+    .primary{min-height:52px;padding:0 25px;border-radius:999px;background:linear-gradient(135deg,#f8d57e,#d9a43c);color:#302005;font-weight:700;box-shadow:0 12px 30px rgba(221,171,65,.25);transition:.25s}.primary:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(221,171,65,.35)}.primary:active{transform:scale(.98)}
+    .tree-screen{align-content:center;grid-template-rows:auto 1fr auto;padding-top:72px}.tree-head{text-align:center;z-index:3}.tree-head h2{font-family:Georgia,"Songti SC",serif;font-weight:500;font-size:clamp(25px,6vw,38px);margin:0 0 8px}.tree-head p{margin:0;color:var(--muted);font-size:14px}.counter{color:var(--gold)}
+    .scene{position:relative;width:min(480px,100%);height:min(59vh,600px);min-height:410px;margin:auto}.moon{position:absolute;right:5%;top:5%;width:66px;height:66px;border-radius:50%;background:#fff6d4;box-shadow:0 0 45px rgba(255,246,212,.35)}.moon:after{content:"";position:absolute;width:60px;height:60px;background:#10372b;border-radius:50%;left:-13px;top:-6px}.ground{position:absolute;left:-20%;right:-20%;bottom:0;height:86px;border-radius:50% 50% 0 0;background:linear-gradient(#e9f3ee,#cbded5);opacity:.92}
+    .tree{position:absolute;left:50%;bottom:42px;width:330px;height:420px;transform:translateX(-50%);filter:drop-shadow(0 18px 18px rgba(0,0,0,.35))}.trunk{position:absolute;left:145px;bottom:0;width:40px;height:85px;background:linear-gradient(90deg,#5d3527,#8a553a,#4c2d23);border-radius:8px}.tier{position:absolute;left:50%;transform:translateX(-50%);clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(110deg,#1e6848,#0c3c2c 53%,#1c6045);border-radius:42%;}.t1{top:36px;width:150px;height:145px}.t2{top:105px;width:230px;height:190px}.t3{top:190px;width:310px;height:205px}.garland{position:absolute;left:48px;top:164px;width:235px;height:120px;border:4px solid transparent;border-bottom-color:rgba(246,199,103,.65);border-radius:0 0 50% 50%;transform:rotate(-5deg)}.garland:after{content:"";position:absolute;left:23px;top:30px;width:190px;height:85px;border:3px solid transparent;border-bottom-color:rgba(246,199,103,.45);border-radius:0 0 50% 50%;transform:rotate(8deg)}
+    .lights{position:absolute;inset:56px 35px 52px}.light{position:absolute;width:8px;height:8px;border-radius:50%;background:#51645c;transition:.5s}.tree.lit .light{background:var(--gold);box-shadow:0 0 12px 4px var(--gold);animation:twinkle 1.8s infinite alternate}.tree.lit .light:nth-child(2n){background:#ff6f69;box-shadow:0 0 12px 4px #ff6f69;animation-delay:.4s}@keyframes twinkle{to{opacity:.45;transform:scale(.7)}}
+    .slot{position:absolute;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:30px;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.28);transition:.4s;z-index:6}.slot.filled{background:transparent;border-color:transparent;filter:drop-shadow(0 5px 5px rgba(0,0,0,.3));animation:pop .55s cubic-bezier(.2,1.5,.4,1)}.slot:not(.filled):after{content:"+";font-size:19px;color:rgba(255,255,255,.48)}@keyframes pop{0%{transform:scale(0) rotate(-25deg)}100%{transform:scale(1) rotate(0)}}.s1{left:139px;top:94px}.s2{left:80px;top:178px}.s3{right:76px;top:192px}.s4{left:105px;top:276px}.s5{right:94px;top:292px}
+    .star{position:absolute;z-index:8;left:50%;top:0;transform:translateX(-50%);font-size:64px;color:#6a766f;filter:grayscale(1);transition:.8s}.tree.complete .star{color:var(--gold);filter:none;animation:starGlow 1.5s infinite alternate}@keyframes starGlow{to{transform:translateX(-50%) scale(1.09);text-shadow:0 0 28px var(--gold)}}
+    .ornament-tray{position:relative;z-index:5;display:flex;justify-content:center;gap:12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.ornament{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);font-size:27px;color:#fff;backdrop-filter:blur(10px);transition:.25s}.ornament:hover{transform:translateY(-5px)}.ornament:disabled{opacity:.25;transform:scale(.88);cursor:default}
+    .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:end center;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:.3s}.modal.show{opacity:1;pointer-events:auto}.memory{width:min(560px,100%);border-radius:28px 28px 0 0;padding:28px 24px max(30px,env(safe-area-inset-bottom));background:linear-gradient(150deg,#fffaf0,#eadfca);color:#2d2820;transform:translateY(30px);transition:.4s}.modal.show .memory{transform:none}.memory-top{display:flex;justify-content:space-between;align-items:center}.memory-label{font-size:13px;letter-spacing:.16em;color:#8c6b32}.close{width:38px;height:38px;border-radius:50%;background:#ded1ba;color:#4a4033}.memory h3{font-family:Georgia,"Songti SC",serif;font-size:28px;margin:19px 0 11px}.memory p{font-size:16px;line-height:1.8;margin:0;color:#625747}.postcard{height:170px;margin:18px 0;border-radius:18px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 55% 40%,#ffe6a0,#d66656 35%,#173f38 36%,#0b2b24 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}.postcard span{font-family:Georgia,serif;font-size:46px;text-shadow:0 5px 18px rgba(0,0,0,.25)}.voice{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:15px;background:#ded1ba;color:#3b3125}.voice i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#a33c35;color:white;font-style:normal}.voice small{display:block;color:#776957;margin-top:2px}
+    .finale{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:25px;background:radial-gradient(circle at 50% 45%,rgba(51,104,79,.95),rgba(3,16,12,.98));opacity:0;pointer-events:none;transition:1s}.finale.show{opacity:1;pointer-events:auto}.final-card{text-align:center;max-width:560px}.big-star{font-size:76px;animation:starGlow2 1.4s infinite alternate}@keyframes starGlow2{to{transform:scale(1.08);filter:drop-shadow(0 0 25px var(--gold))}}.final-card h2{font:500 clamp(36px,9vw,62px)/1.12 Georgia,"Songti SC",serif;margin:15px 0;color:#fff3ce}.final-card p{font-size:17px;line-height:1.9;color:#d5e3da}.signature{margin:24px 0;color:var(--gold);font-family:Georgia,"Songti SC",serif;font-style:italic}.ghost{padding:13px 20px;border-radius:999px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.25)}
+    .maker{position:fixed;inset:0 0 0 auto;z-index:60;width:min(420px,100%);padding:26px 22px;background:#f7f2e7;color:#2d2a25;transform:translateX(105%);transition:.45s;overflow:auto;box-shadow:-20px 0 60px rgba(0,0,0,.3)}.maker.show{transform:none}.maker-head{display:flex;justify-content:space-between;align-items:center}.maker h2{font:500 29px Georgia,"Songti SC",serif;margin:8px 0}.maker .sub{color:#756e62;line-height:1.65}.field{display:block;margin:21px 0}.field span{display:block;font-size:14px;margin-bottom:8px;color:#554d42}.field input,.field textarea{width:100%;border:1px solid #d5cbbb;border-radius:14px;background:#fffdf9;color:#2d2a25;padding:13px 14px;outline:none}.field input:focus,.field textarea:focus{border-color:#b18335;box-shadow:0 0 0 3px rgba(177,131,53,.12)}.field textarea{min-height:96px;resize:vertical}.maker .primary{width:100%;margin:5px 0 20px}.tiny{text-align:center;color:#8a8174;font-size:13px}
+    .toast{position:fixed;z-index:80;left:50%;bottom:25px;transform:translate(-50%,30px);padding:12px 18px;border-radius:999px;background:#fff;color:#183127;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(min-width:760px){.tree-screen{grid-template-columns:1fr minmax(430px,560px) 1fr;grid-template-rows:auto 1fr}.tree-head{grid-column:1/-1}.scene{grid-column:2}.ornament-tray{grid-column:3;grid-row:2;flex-direction:column;align-items:flex-start;justify-content:center}.ornament{width:62px;height:62px}.memory{border-radius:28px;margin-bottom:25px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <div class="aurora"></div><div class="snow" id="snow"></div>
+  <header class="topbar"><div class="brand">LIGHT A TREE · 2026</div><button class="icon-btn" id="editBtn" aria-label="制作我的圣诞树">✎</button></header>
+
+  <section class="screen" id="intro">
+    <div class="intro-card">
+      <p class="eyebrow">A LITTLE CHRISTMAS MAGIC</p>
+      <h1><span id="recipientIntro">小雨</span>有人送了你一棵圣诞树</h1>
+      <div class="gift" id="gift" aria-hidden="true"><div class="bow"></div><div class="gift-lid"></div><div class="gift-ribbon"></div><div class="gift-box"></div></div>
+      <p class="lead">里面藏着五份冬日小心意。亲手把它们挂上去，看看最后会发生什么。</p>
+      <button class="primary" id="openGift">打开这份礼物</button>
+    </div>
+  </section>
+
+  <section class="screen tree-screen hidden" id="treeScreen">
+    <div class="tree-head"><h2>为 <span id="recipientTree">小雨</span> 装饰圣诞树</h2><p>点选下方装饰 · 已挂上 <span class="counter" id="counter">0 / 5</span></p></div>
+    <div class="scene">
+      <div class="moon"></div><div class="ground"></div>
+      <div class="tree" id="tree">
+        <div class="trunk"></div><div class="tier t1"></div><div class="tier t2"></div><div class="tier t3"></div><div class="garland"></div><div class="star">★</div>
+        <div class="lights" id="lights"></div>
+        <div class="slot s1"></div><div class="slot s2"></div><div class="slot s3"></div><div class="slot s4"></div><div class="slot s5"></div>
+      </div>
+    </div>
+    <div class="ornament-tray" aria-label="圣诞树装饰">
+      <button class="ornament" data-i="0" aria-label="挂上雪球">🔮</button><button class="ornament" data-i="1" aria-label="挂上姜饼人">🍪</button><button class="ornament" data-i="2" aria-label="挂上铃铛">🔔</button><button class="ornament" data-i="3" aria-label="挂上礼物">🎁</button><button class="ornament" data-i="4" aria-label="挂上雪花">❄️</button>
+    </div>
+  </section>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+    <article class="memory"><div class="memory-top"><span class="memory-label" id="memoryLabel">一份回忆</span><button class="close" id="closeModal" aria-label="关闭">×</button></div><h3 id="memoryTitle">那天的冬天</h3><p id="memoryText"></p><div class="postcard" id="postcard"><span>☃︎</span></div><button class="voice" id="voiceBtn"><i>▶</i><span>听一段圣诞语音<small>来自送你这棵树的人</small></span></button></article>
+  </div>
+
+  <section class="finale" id="finale"><div class="final-card"><div class="big-star">★</div><p class="eyebrow">MERRY CHRISTMAS</p><h2 id="finalTitle">小雨，圣诞快乐</h2><p id="finalMessage">愿今年所有没来得及实现的愿望，都在下一个雪夜里悄悄靠近你。</p><div class="signature">—— <span id="senderFinal">一个很在乎你的人</span></div><button class="ghost" id="replay">再看一次</button></div></section>
+
+  <aside class="maker" id="maker" aria-label="定制圣诞树"><div class="maker-head"><div><p class="eyebrow" style="color:#9b6e22">MAKE IT YOURS</p><h2>制作你的圣诞树</h2></div><button class="close" id="closeMaker" aria-label="关闭">×</button></div><p class="sub">先用简单信息定制预览。正式版本可以继续加入照片、语音和独立分享链接。</p><label class="field"><span>送给谁</span><input id="inputRecipient" value="小雨" maxlength="12"></label><label class="field"><span>你的落款</span><input id="inputSender" value="一个很在乎你的人" maxlength="20"></label><label class="field"><span>最后想说的话</span><textarea id="inputMessage" maxlength="100">愿今年所有没来得及实现的愿望，都在下一个雪夜里悄悄靠近你。</textarea></label><button class="primary" id="saveCustom">保存并预览</button><p class="tiny">首版演示 · 内容仅保存在当前浏览器</p></aside>
+  <div class="toast" id="toast">已经变成你的专属圣诞树了</div>
+</main>
+<script>
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const memories=[
+    {label:'一张冬日明信片',title:'我们拥有过的好天气',text:'有些日子并没有发生惊天动地的事，但因为和你一起，就一直被好好记着。',icon:'☃︎'},
+    {label:'一句悄悄话',title:'你是很特别的存在',text:'谢谢你出现在我的生活里。你让许多原本普通的时刻，都有了值得收藏的意义。',icon:'♡'},
+    {label:'一段圣诞声音',title:'这句话想亲口告诉你',text:'如果这个冬天有点冷，希望这份小小的心意，刚好能让你觉得温暖一点。',icon:'♫'},
+    {label:'一个隐藏礼物',title:'你的好运正在派送',text:'礼物也许会迟到，但想念不会。请收下今年份的平安、快乐和一点点偏爱。',icon:'✦'},
+    {label:'最后一片雪花',title:'请许下一个愿望',text:'闭上眼睛，在心里默念它。等星星亮起来的时候，就当宇宙已经替你签收。',icon:'❄'}
+  ];
+  let count=0,current=0;
+  function makeSnow(){const box=$('#snow');for(let i=0;i<34;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%4?'•':'❄';f.style.left=Math.random()*100+'%';f.style.fontSize=6+Math.random()*13+'px';f.style.animationDuration=7+Math.random()*11+'s';f.style.animationDelay=-Math.random()*15+'s';box.appendChild(f)}}
+  function makeLights(){const box=$('#lights');for(let i=0;i<24;i++){const d=document.createElement('i');d.className='light';d.style.left=8+Math.random()*84+'%';d.style.top=5+Math.random()*88+'%';box.appendChild(d)}}
+  function chime(freq=660,dur=.18){try{const A=window.AudioContext||window.webkitAudioContext,a=new A(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.12,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur+.03)}catch(e){}}
+  $('#openGift').onclick=()=>{$('#gift').classList.add('open');chime(523,.3);setTimeout(()=>{$('#intro').classList.add('hidden');$('#treeScreen').classList.remove('hidden')},650)};
+  $$('.ornament').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.i;if(btn.disabled)return;current=i;btn.disabled=true;const slot=$$('.slot')[i];slot.textContent=btn.textContent;slot.classList.add('filled');count++;$('#counter').textContent=count+' / 5';chime(540+i*85);setTimeout(()=>showMemory(i),420)});
+  function showMemory(i){const m=memories[i];$('#memoryLabel').textContent=m.label;$('#memoryTitle').textContent=m.title;$('#memoryText').textContent=m.text;$('#postcard span').textContent=m.icon;$('#modal').classList.add('show');$('#closeModal').focus()}
+  function closeMemory(){speechSynthesis?.cancel();$('#modal').classList.remove('show');if(count===5)setTimeout(finish,550)}
+  $('#closeModal').onclick=closeMemory;$('#modal').onclick=e=>{if(e.target.id==='modal')closeMemory()};
+  $('#voiceBtn').onclick=()=>{chime(440,.12);if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('圣诞快乐。希望你每天都有好心情，也永远被温柔地爱着。');u.lang='zh-CN';u.rate=.88;speechSynthesis.speak(u)}};
+  function finish(){$('#tree').classList.add('complete','lit');[523,659,784,1047].forEach((n,i)=>setTimeout(()=>chime(n,.5),i*180));setTimeout(()=>$('#finale').classList.add('show'),1200)}
+  $('#replay').onclick=()=>location.reload();
+  $('#editBtn').onclick=()=>$('#maker').classList.add('show');$('#closeMaker').onclick=()=>$('#maker').classList.remove('show');
+  $('#saveCustom').onclick=()=>{const r=$('#inputRecipient').value.trim()||'你',s=$('#inputSender').value.trim()||'一个很在乎你的人',m=$('#inputMessage').value.trim()||'圣诞快乐，愿你一直被爱与好运包围。';$('#recipientIntro').textContent=r;$('#recipientTree').textContent=r;$('#finalTitle').textContent=r+'，圣诞快乐';$('#senderFinal').textContent=s;$('#finalMessage').textContent=m;localStorage.setItem('tree-custom',JSON.stringify({r,s,m}));$('#maker').classList.remove('show');$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),2200)};
+  try{const v=JSON.parse(localStorage.getItem('tree-custom'));if(v){$('#inputRecipient').value=v.r;$('#inputSender').value=v.s;$('#inputMessage').value=v.m;$('#recipientIntro').textContent=v.r;$('#recipientTree').textContent=v.r;$('#finalTitle').textContent=v.r+'，圣诞快乐';$('#senderFinal').textContent=v.s;$('#finalMessage').textContent=v.m}}catch(e){}
+  addEventListener('keydown',e=>{if(e.key==='Escape'){$('#modal').classList.remove('show');$('#maker').classList.remove('show')}});makeSnow();makeLights();
+</script>
+</body>
+</html>
