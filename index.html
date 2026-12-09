@@ -68,7 +68,7 @@
       </div>
     </div>
     <div class="ornament-tray" aria-label="圣诞树装饰">
-      <button class="ornament" data-i="0" aria-label="挂上雪球">🔮</button><button class="ornament" data-i="1" aria-label="挂上姜饼人">🍪</button><button class="ornament" data-i="2" aria-label="挂上铃铛">🔔</button><button class="ornament" data-i="3" aria-label="挂上礼物">🎁</button><button class="ornament" data-i="4" aria-label="挂上雪花">❄️</button>
+      <button class="ornament" data-i="0" aria-label="挂上圣诞树">🎄</button><button class="ornament" data-i="1" aria-label="挂上圣诞袜">🧦</button><button class="ornament" data-i="2" aria-label="挂上铃铛">🔔</button><button class="ornament" data-i="3" aria-label="挂上礼物">🎁</button><button class="ornament" data-i="4" aria-label="挂上圣诞星">⭐</button>
     </div>
   </section>
 
@@ -91,12 +91,13 @@
   const SUPABASE_URL='https://isvctfuiodozesgaupxc.supabase.co';
   const SUPABASE_KEY='sb_publishable_29tWGoQ7Fda9neoLhxk9SA_asz7GJN_';
   async function supabaseRpc(name,body){const res=await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok){const detail=await res.text();throw new Error(detail||`Supabase ${res.status}`)}return res.status===204?null:res.json()}
+  const christmasIcons=['🎄','🧦','🔔','🎁','⭐'];
   const defaults={recipient:'小雨',sender:'一个很在乎你的人',finalMessage:'愿今年所有没来得及实现的愿望，都在下一个雪夜里悄悄靠近你。',voice:'',memories:[
-    {label:'一张冬日明信片',title:'我们拥有过的好天气',text:'有些日子并没有发生惊天动地的事，但因为和你一起，就一直被好好记着。',icon:'☃︎'},
-    {label:'一句悄悄话',title:'你是很特别的存在',text:'谢谢你出现在我的生活里。你让许多原本普通的时刻，都有了值得收藏的意义。',icon:'♡'},
-    {label:'一段圣诞声音',title:'这句话想亲口告诉你',text:'如果这个冬天有点冷，希望这份小小的心意，刚好能让你觉得温暖一点。',icon:'♫'},
-    {label:'一个隐藏礼物',title:'你的好运正在派送',text:'礼物也许会迟到，但想念不会。请收下今年份的平安、快乐和一点点偏爱。',icon:'✦'},
-    {label:'最后一片雪花',title:'请许下一个愿望',text:'闭上眼睛，在心里默念它。等星星亮起来的时候，就当宇宙已经替你签收。',icon:'❄'}]};
+    {label:'一张冬日明信片',title:'我们拥有过的好天气',text:'有些日子并没有发生惊天动地的事，但因为和你一起，就一直被好好记着。',icon:'🎄'},
+    {label:'一句悄悄话',title:'你是很特别的存在',text:'谢谢你出现在我的生活里。你让许多原本普通的时刻，都有了值得收藏的意义。',icon:'🧦'},
+    {label:'一段圣诞声音',title:'这句话想亲口告诉你',text:'如果这个冬天有点冷，希望这份小小的心意，刚好能让你觉得温暖一点。',icon:'🔔'},
+    {label:'一个隐藏礼物',title:'你的好运正在派送',text:'礼物也许会迟到，但想念不会。请收下今年份的平安、快乐和一点点偏爱。',icon:'🎁'},
+    {label:'最后一颗圣诞星',title:'请许下一个愿望',text:'闭上眼睛，在心里默念它。等星星亮起来的时候，就当宇宙已经替你签收。',icon:'⭐'}]};
   let state=JSON.parse(JSON.stringify(defaults)),count=0,current=0,isRecipient=false,mediaRecorder=null,recordChunks=[],recordTimer=null,recordSeconds=0,recordIndex=-1;
   const clone=v=>JSON.parse(JSON.stringify(v));
   function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),2300)}
@@ -107,14 +108,14 @@
   function migrateLegacyVoice(){if(!isRecipient&&state.voice&&!state.memories.some(m=>m.voice)){state.memories[0].voice=state.voice;state.voice='';localStorage.setItem('christmas-gift-draft',JSON.stringify(state))}}
   function applyState(){$('#recipientIntro').textContent=state.recipient||'你';$('#recipientTree').textContent=state.recipient||'你';$('#finalTitle').textContent=(state.recipient||'你')+'，圣诞快乐';$('#senderFinal').textContent=state.sender;$('#finalMessage').textContent=state.finalMessage}
   function esc(s=''){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-  function renderEditor(){$('#inputRecipient').value=state.recipient;$('#inputSender').value=state.sender;$('#inputMessage').value=state.finalMessage;$('#memoryEditors').innerHTML=state.memories.map((m,i)=>`<article class="memory-editor ${m.voice?'has-voice':''}"><div class="memory-editor-head"><span class="memory-icon">${['🔮','🍪','🔔','🎁','❄️'][i]}</span><div class="memory-title-group"><small>SECRET WISH · 0${i+1}</small><strong>第 ${i+1} 份心意</strong></div><span class="voice-chip ${m.voice?'ready':''}">${m.voice?'✓ 已录音':'待录音'}</span></div><div class="memory-fields"><label class="field"><span>小标题</span><input data-title="${i}" maxlength="24" value="${esc(m.title)}"></label><label class="field"><span>想对 TA 说的话</span><textarea data-text="${i}" maxlength="140">${esc(m.text)}</textarea></label></div><div class="record-box"><div class="record-row"><button class="record" data-record="${i}">● ${m.voice?'重新录音':'录制这份语音'}</button><button class="record-alt" data-play="${i}" ${m.voice?'':'disabled'}>▶ 试听</button><button class="record-alt" data-delete="${i}" ${m.voice?'':'disabled'}>删除</button></div><p class="record-status" data-status="${i}">${m.voice?'语音已经保存 · 最多 10 秒':'可以为这份心意录一段话 · 最多 10 秒'}</p></div></article>`).join('')}
+  function renderEditor(){$('#inputRecipient').value=state.recipient;$('#inputSender').value=state.sender;$('#inputMessage').value=state.finalMessage;$('#memoryEditors').innerHTML=state.memories.map((m,i)=>`<article class="memory-editor ${m.voice?'has-voice':''}"><div class="memory-editor-head"><span class="memory-icon">${christmasIcons[i]}</span><div class="memory-title-group"><small>SECRET WISH · 0${i+1}</small><strong>第 ${i+1} 份心意</strong></div><span class="voice-chip ${m.voice?'ready':''}">${m.voice?'✓ 已录音':'待录音'}</span></div><div class="memory-fields"><label class="field"><span>小标题</span><input data-title="${i}" maxlength="24" value="${esc(m.title)}"></label><label class="field"><span>想对 TA 说的话</span><textarea data-text="${i}" maxlength="140">${esc(m.text)}</textarea></label></div><div class="record-box"><div class="record-row"><button class="record" data-record="${i}">● ${m.voice?'重新录音':'录制这份语音'}</button><button class="record-alt" data-play="${i}" ${m.voice?'':'disabled'}>▶ 试听</button><button class="record-alt" data-delete="${i}" ${m.voice?'':'disabled'}>删除</button></div><p class="record-status" data-status="${i}">${m.voice?'语音已经保存 · 最多 10 秒':'可以为这份心意录一段话 · 最多 10 秒'}</p></div></article>`).join('')}
   function readForm(){state.recipient=$('#inputRecipient').value.trim()||'你';state.sender=$('#inputSender').value.trim()||'一个很在乎你的人';state.finalMessage=$('#inputMessage').value.trim()||defaults.finalMessage;$$('[data-title]').forEach(x=>state.memories[+x.dataset.title].title=x.value.trim()||defaults.memories[+x.dataset.title].title);$$('[data-text]').forEach(x=>state.memories[+x.dataset.text].text=x.value.trim()||defaults.memories[+x.dataset.text].text);localStorage.setItem('christmas-gift-draft',JSON.stringify(state));applyState()}
   function makeSnow(){const box=$('#snow');for(let i=0;i<34;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%4?'•':'❄';f.style.left=Math.random()*100+'%';f.style.fontSize=6+Math.random()*13+'px';f.style.animationDuration=7+Math.random()*11+'s';f.style.animationDelay=-Math.random()*15+'s';box.appendChild(f)}}
   function makeLights(){const box=$('#lights');for(let i=0;i<24;i++){const d=document.createElement('i');d.className='light';d.style.left=8+Math.random()*84+'%';d.style.top=5+Math.random()*88+'%';box.appendChild(d)}}
   function chime(freq=660,dur=.18){try{const A=window.AudioContext||window.webkitAudioContext,a=new A(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(.12,a.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur+.03)}catch(e){}}
   $('#openGift').onclick=()=>{$('#gift').classList.add('open');chime(523,.3);setTimeout(()=>{$('#intro').classList.add('hidden');$('#treeScreen').classList.remove('hidden')},650)};
   $$('.ornament').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.i;if(btn.disabled)return;current=i;btn.disabled=true;const slot=$$('.slot')[i];slot.textContent=btn.textContent;slot.classList.add('filled');count++;$('#counter').textContent=count+' / 5';chime(540+i*85);setTimeout(()=>showMemory(i),420)});
-  function showMemory(i){const m=state.memories[i];$('#memoryLabel').textContent=m.label;$('#memoryTitle').textContent=m.title;$('#memoryText').textContent=m.text;$('#postcard span').textContent=m.icon;$('#modal').classList.add('show');$('#closeModal').focus()}
+  function showMemory(i){const m=state.memories[i];$('#memoryLabel').textContent=m.label;$('#memoryTitle').textContent=m.title;$('#memoryText').textContent=m.text;$('#postcard span').textContent=christmasIcons[i];$('#modal').classList.add('show');$('#closeModal').focus()}
   function closeMemory(){speechSynthesis?.cancel();$('#modal').classList.remove('show');if(count===5)setTimeout(finish,550)}
   $('#closeModal').onclick=closeMemory;$('#modal').onclick=e=>{if(e.target.id==='modal')closeMemory()};
   $('#voiceBtn').onclick=()=>{chime(440,.12);const audio=state.memories[current]?.voice||state.voice;if(audio)new Audio(audio).play().catch(()=>toast('请再点一次播放'));else if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(state.memories[current]?.text||state.finalMessage);u.lang='zh-CN';u.rate=.88;speechSynthesis.speak(u)}};
